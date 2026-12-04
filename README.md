@@ -1,7 +1,12 @@
 # ScopeProof
 
-AI coding agents start focused, then drift. ScopeProof keeps their changes inside your
-project's scope.
+[![CI](https://github.com/SomeTimeDev/scopeproof/actions/workflows/ci.yml/badge.svg)](https://github.com/SomeTimeDev/scopeproof/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/scopeproof)](https://pypi.org/project/scopeproof/)
+[![Python](https://img.shields.io/pypi/pyversions/scopeproof)](https://pypi.org/project/scopeproof/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+AI coding agents (Claude Code, Codex, Cursor) start focused, then drift. ScopeProof keeps their
+changes inside your project's scope.
 
 It checks agent-generated diffs for needless modules, duplicate abstractions, scope escape,
 orphan files, changed-file growth, parse errors, and public API growth.
@@ -134,6 +139,49 @@ FAIL module_sprawl
 Overall: FAIL
 ```
 
+## Use With Claude Code
+
+ScopeProof can run as a Claude Code [Stop hook](https://code.claude.com/docs/en/hooks), so every
+turn ends with a scope check. When the changes drift outside the task, Claude gets the report
+and either fixes the drift or explains why the extra changes are needed. A copy-ready setup lives
+in [`examples/claude-code`](examples/claude-code).
+
+1. Run `scopeproof init` in your repository and describe the task in `.scopeproof/task.yml`.
+2. Copy `examples/claude-code/.claude/hooks/scopeproof_stop.py` into your project's
+   `.claude/hooks/` folder.
+3. Add the hook to `.claude/settings.json`:
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/scopeproof_stop.py"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+On Windows, use `python` instead of `python3` if that is how Python is installed.
+
+The hook blocks at most once per stop: if Claude is already continuing because of a stop hook,
+the turn ends normally. Projects without `scopeproof.yml` are skipped, and config or Git errors
+never block Claude.
+
+By default the hook checks uncommitted changes against `HEAD`, so drift that is still in the
+working tree is reported at the end of every turn until it is fixed or committed. If Claude
+commits as it works, set `SCOPEPROOF_BASE` (for example to `origin/main`) in the hook's
+environment, such as the `env` block of `.claude/settings.json`, to check the whole branch.
+
+To start a task with a focused brief, paste the output of `scopeproof prompt "<goal>"` into
+Claude Code.
+
 ## GitHub Actions
 
 ```yaml
@@ -182,7 +230,11 @@ for path scope, but not for symbol-level behavior.
 - TypeScript/JavaScript indexing
 - GitHub PR comments
 - Layer/import violation checks
-- Optional hook examples
+- Hook examples for more agents
+
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
