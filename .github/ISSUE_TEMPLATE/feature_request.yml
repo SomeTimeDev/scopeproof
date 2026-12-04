@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest a new drift check, agent integration or improvement.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What drift or problem should ScopeProof catch?
+      description: An example diff or agent behavior helps a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints
+      options:
+        - label: This can work deterministically, without an LLM or network access.
+          required: true
